@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kafe Sipariş Sistemi</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #f9f9f9;
+    margin: 0;
+    padding: 20px;
+  }
+  h1 { text-align: center; }
+  .masa-listesi button {
+    width: 80px; height: 50px;
+    margin: 5px;
+    font-size: 18px;
+  }
+  .menu, .siparisler {
+    margin-top: 20px;
+  }
+  .kategori {
+    margin-bottom: 10px;
+  }
+  .menu button {
+    margin: 5px;
+    padding: 10px;
+  }
+  .siparisler table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .siparisler th, .siparisler td {
+    border: 1px solid #ccc;
+    padding: 8px;
+    text-align: left;
+  }
+  .toplam {
+    font-size: 20px;
+    text-align: right;
+    margin-top: 10px;
+  }
+</style>
+</head>
+<body>
+
+<h1>☕ Cafe Sipariş Sistemi</h1>
+<h2>Masa Seç</h2>
+<div class="masa-listesi" id="masaListesi"></div>
+
+<div id="siparisEkrani" style="display:none;">
+  <h2 id="masaBaslik"></h2>
+  <div class="menu" id="menu"></div>
+  <div class="siparisler">
+    <h3>Aktif Siparişler</h3>
+    <table id="siparisTablosu">
+      <thead>
+        <tr><th>Ürün</th><th>Adet</th><th>Fiyat</th><th>Toplam</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <div class="toplam" id="toplam"></div>
+    <button onclick="masaSifirla()">Hesabı Kapat (Masa Sıfırla)</button>
+    <br><br>
+    <button onclick="masaSeciminiKapat()">← Masalara Dön</button>
+  </div>
+</div>
+
+<script>
+const menuler = {
+  "Kahveler": [
+    { ad: "Espresso", fiyat: 40 },
+    { ad: "Latte", fiyat: 50 },
+    { ad: "Türk Kahvesi", fiyat: 35 }
+  ],
+  "Tatlılar": [
+    { ad: "Cheesecake", fiyat: 65 },
+    { ad: "Brownie", fiyat: 60 }
+  ],
+  "Soğuk İçecekler": [
+    { ad: "Limonata", fiyat: 35 },
+    { ad: "Ice Latte", fiyat: 55 }
+  ]
+};
+
+const masalar = {};
+let aktifMasa = null;
+
+function masaListesiOlustur() {
+  const container = document.getElementById("masaListesi");
+  for (let i = 1; i <= 5; i++) {
+    const btn = document.createElement("button");
+    btn.textContent = "Masa " + i;
+    btn.onclick = () => masaSec(i);
+    container.appendChild(btn);
+    masalar[i] = [];
+  }
+}
+masaListesiOlustur();
+
+function masaSec(no) {
+  aktifMasa = no;
+  document.getElementById("masaBaslik").textContent = "Masa " + no;
+  document.getElementById("siparisEkrani").style.display = "block";
+  document.querySelector(".masa-listesi").style.display = "none";
+  menuOlustur();
+  siparisGuncelle();
+}
+
+function masaSeciminiKapat() {
+  document.getElementById("siparisEkrani").style.display = "none";
+  document.querySelector(".masa-listesi").style.display = "block";
+}
+
+function menuOlustur() {
+  const menuDiv = document.getElementById("menu");
+  menuDiv.innerHTML = '';
+  for (const kategori in menuler) {
+    const div = document.createElement("div");
+    div.classList.add("kategori");
+    const baslik = document.createElement("h3");
+    baslik.textContent = kategori;
+    div.appendChild(baslik);
+    menuler[kategori].forEach(urun => {
+      const btn = document.createElement("button");
+      btn.textContent = `${urun.ad} - ${urun.fiyat}₺`;
+      btn.onclick = () => siparisEkle(urun);
+      div.appendChild(btn);
+    });
+    menuDiv.appendChild(div);
+  }
+}
+
+function siparisEkle(urun) {
+  const masaSiparisleri = masalar[aktifMasa];
+  const mevcut = masaSiparisleri.find(x => x.ad === urun.ad);
+  if (mevcut) mevcut.adet++;
+  else masaSiparisleri.push({ ...urun, adet: 1 });
+  siparisGuncelle();
+}
+
+function siparisGuncelle() {
+  const tablo = document.querySelector("#siparisTablosu tbody");
+  tablo.innerHTML = '';
+  let toplam = 0;
+  masalar[aktifMasa].forEach((s, i) => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${s.ad}</td><td>${s.adet}</td><td>${s.fiyat}₺</td><td>${s.adet * s.fiyat}₺</td>`;
+    tablo.appendChild(tr);
+    toplam += s.adet * s.fiyat;
+  });
+  document.getElementById("toplam").textContent = "Toplam: " + toplam + "₺";
+}
+
+function masaSifirla() {
+  if (confirm("Bu masayı sıfırlamak istediğine emin misin?")) {
+    masalar[aktifMasa] = [];
+    siparisGuncelle();
+  }
+}
+</script>
+
+</body>
+</html>
+
